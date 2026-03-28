@@ -20,6 +20,10 @@ import java.util.Map;
 public final class Viewer {
 	private Viewer() {}
 
+	private static final int RGB_ONLY = 0x00FFFFFF;
+	private static final int ALPHA_ONLY = 0xFF000000;
+	private static final int MID_ALPHA = 0x77000000;
+
 	private static final Map<Element, BufferedImage> SPRITES = new EnumMap<>(Element.class);
 	private static final Map<Element, BufferedImage> TRANSPARENT_SPRITES = new EnumMap<>(Element.class);
 
@@ -64,8 +68,8 @@ public final class Viewer {
 		final int[] pixels = image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth());
 		for (int i = 0; i < pixels.length; i++) {
 			final int color = pixels[i];
-			if ((color & 0xFF000000) == 0) continue;
-			pixels[i] = (color & 0x00FFFFFF) | (0x77000000);
+			if ((color & ALPHA_ONLY) == 0) continue;
+			pixels[i] = (color & RGB_ONLY) | MID_ALPHA;
 		}
 		final BufferedImage copy = new BufferedImage(image.getWidth(), image.getHeight(), image.getType());
 		copy.setRGB(0, 0, copy.getWidth(), copy.getHeight(), pixels, 0, copy.getWidth());
