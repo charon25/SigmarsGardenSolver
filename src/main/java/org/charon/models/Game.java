@@ -118,13 +118,27 @@ public class Game {
 
 	public boolean isInImpossibleState() {
 		int oddCountCardinals = 0;
+		int totalCardinals = 0;
 		for (final Element element : Element.CARDINAL_ELEMENTS) {
-			if (getElementCount(element) % 2 == 1) {
+			final int elementCount = getElementCount(element);
+			if (elementCount % 2 == 1) {
 				oddCountCardinals++;
 			}
+			totalCardinals += elementCount;
 		}
 
-		return oddCountCardinals > getElementCount(Element.SALT);
+		int totalMetalCount = getElementCount(Element.METALS[0]);
+		for (int i = 1; i < Element.METALS.length; i++) {
+			final int count = getElementCount(Element.METALS[i]);
+			if (count < getElementCount(Element.METALS[i - 1])) return true;
+			totalMetalCount += count;
+		}
+
+		final int saltCount = getElementCount(Element.SALT);
+		return oddCountCardinals > saltCount
+				|| (totalCardinals + saltCount) % 2 == 1
+				|| getElementCount(Element.MORS) != getElementCount(Element.VITAE)
+				|| getElementCount(Element.QUICKSILVER) != totalMetalCount;
 	}
 
 	private boolean isMetalMoveValid(final @NotNull Element metal) {
@@ -140,7 +154,6 @@ public class Game {
 	public List<Move> getLegalMoves() {
 		final List<Move> moves = new ArrayList<>(m_freePositions.size());
 		int i = 0;
-		int j = 0;
 		for (final Point pointA : m_freePositions) {
 			final Element elementA = m_grid.get(pointA);
 			if (elementA == Element.GOLD) {
@@ -149,7 +162,11 @@ public class Game {
 				continue;
 			}
 
+			int j = 0;
 			for (final Point pointB : m_freePositions) {
+				if (j == i) break;
+				j++;
+
 				final Element elementB = m_grid.get(pointB);
 
 				if (!elementA.isMatching(elementB)) continue;
@@ -158,8 +175,6 @@ public class Game {
 				}
 				moves.add(new Move(pointA, pointB));
 
-				j++;
-				if (j == i) break;
 			}
 			i++;
 		}
@@ -187,6 +202,15 @@ public class Game {
 		}
 
 		return maxConsecutiveEmpty;
+	}
+
+	public int necessaryMoveCount() {
+		int size = 0;
+		for (final int count : m_elementCount) {
+			size += count;
+		}
+
+		return (size + 1) / 2;
 	}
 
 	// endregion
