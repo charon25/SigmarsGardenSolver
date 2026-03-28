@@ -29,27 +29,35 @@ public class Grid<T> {
 		return m_grid[y][x] != null;
 	}
 
-	@Nullable
+	public boolean hasElement(final @NotNull Point point) {
+		return hasElement(point.x(), point.y());
+	}
+
 	@SuppressWarnings("unchecked")
 	public T get(final int x, final int y) {
 		return (T) m_grid[y][x];
 	}
 
-	@Nullable
 	@SuppressWarnings("unchecked")
 	public T get(final @NotNull Point point) {
 		return (T) m_grid[point.y()][point.x()];
 	}
 
-	public void set(final int x, final int y, final @Nullable T value) {
+	/**
+	 * @return the previous value at the specified position
+	 */
+	@SuppressWarnings("unchecked")
+	public T set(final int x, final int y, final @Nullable T value) {
+		final Object previous = m_grid[y][x];
 		m_grid[y][x] = value;
+		return (T) previous;
 	}
 
 	/**
 	 * @return	an array of {@link Point} containing the coordinates of the neighbors of the given cell.
 	 * 			The returned array always has length {@link Grid#NEIGHBORS_COUNT}, so it may contains value outside the array.
 	 */
-	public Point[] getNeighbors(final int x, final int y) {
+	public Point @NotNull [] getNeighbors(final int x, final int y) {
 		if (y % 2 == 1) {
 			return new Point[] {
 					new Point(x, y - 1),
@@ -71,4 +79,7 @@ public class Grid<T> {
 		}
 	}
 
+	public Point @NotNull [] getNeighbors(final @NotNull Point point) {
+		return getNeighbors(point.x(), point.y());
+	}
 }
