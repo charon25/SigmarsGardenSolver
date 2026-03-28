@@ -6,16 +6,23 @@ import java.util.*;
 
 public class Game {
 
+	private static final String ROW_SEPARATOR = ";";
+	private static final String COLUMN_SEPARATOR = ",";
+	private static final String NO_ELEMENT = "X";
+
 	private final @NotNull Grid<Element> m_grid;
 	private final int[] m_elementCount;
 	private final @NotNull Set<Point> m_freePositions;
 
 	// region ========== INIT
 
+	/**
+	 * This will copy the given {@link Grid} and act on the copy.
+	 */
 	public Game(final @NotNull Grid<Element> grid) {
-		m_grid = grid;
-		m_elementCount = countElements(grid);
-		m_freePositions = getFreePositions(grid);
+		m_grid = grid.copy();
+		m_elementCount = countElements(m_grid);
+		m_freePositions = getFreePositions(m_grid);
 	}
 
 	private int @NotNull [] countElements(final @NotNull Grid<Element> grid) {
@@ -44,6 +51,29 @@ public class Game {
 		}
 
 		return freePositions;
+	}
+
+	@NotNull
+	public static Game fromStringRepresentation(final @NotNull String string) {
+		final String[] rows = string.split(ROW_SEPARATOR);
+		// Add +2 to includes empty rows and columns around the playing field
+		final int height = rows.length + 2;
+		final int width = rows[0].split(COLUMN_SEPARATOR).length + 2;
+
+		final Grid<Element> grid = new Grid<>(width, height);
+		for (int y = 0; y < rows.length; y++) {
+			final String[] elements = rows[y].split(COLUMN_SEPARATOR);
+			for (int x = 0; x < elements.length; x++) {
+				grid.set(x + 1, y + 1, NO_ELEMENT.equals(elements[x]) ? null : Element.valueOf(elements[x]));
+			}
+		}
+
+		return new Game(grid);
+	}
+
+	@NotNull
+	public Game copy() {
+		return new Game(m_grid);
 	}
 
 	// endregion
@@ -229,6 +259,21 @@ public class Game {
 				function.apply(x, y, m_grid.get(x, y), m_freePositions.contains(new Point(x, y)));
 			}
 		}
+	}
+
+	public String getStringRepresentation() {
+		final StringBuilder sb = new StringBuilder();
+		for (int y = 1; y < getHeight() - 1; y++) {
+			for (int x = 1; x < getWidth() - 1; x++) {
+				final Element element = m_grid.get(x, y);
+				sb.append(element == null ? NO_ELEMENT : element.name());
+				sb.append(COLUMN_SEPARATOR);
+			}
+			sb.deleteCharAt(sb.length() - 1);
+			sb.append(ROW_SEPARATOR);
+		}
+		sb.deleteCharAt(sb.length() - 1);
+		return sb.toString();
 	}
 
 	// endregion
