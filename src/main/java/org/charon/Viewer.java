@@ -3,13 +3,16 @@ package org.charon;
 import org.charon.models.Element;
 import org.charon.models.Game;
 import org.charon.models.Move;
+import org.charon.models.Point;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.net.URL;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -17,18 +20,69 @@ import java.util.Map;
 public final class Viewer {
 	private Viewer() {}
 
+	private static final Map<Element, BufferedImage> SPRITES = new EnumMap<>(Element.class);
+	private static final Map<Element, BufferedImage> TRANSPARENT_SPRITES = new EnumMap<>(Element.class);
+
+	private static final String HIGHLIGHT_SPRITE_NAME = "highlight";
+	private static BufferedImage s_highlight = null;
+
 	private static final int ELEMENT_SIZE = 50;
 	private static final int CIRCLE_SIZE = 40;
 
-	public static void createGameImages(final @NotNull Game game, final @NotNull List<Move> moves, final String folder) {
-		saveImage(createGameImage(game), folder, 0);
-		for (int i = 0; i < moves.size(); i++) {
-			game.playMove(moves.get(i));
-			saveImage(createGameImage(game), folder, i + 1);
+	private static void loadSprites() {
+		for (final Element element : Element.values()) {
+			final BufferedImage image = loadImage(element.name());
+			if (image == null) return;
+
+			SPRITES.put(element, image);
+			TRANSPARENT_SPRITES.put(element, getTransparentImage(image));
+		}
+
+		s_highlight = loadImage(HIGHLIGHT_SPRITE_NAME);
+	}
+
+	@Nullable
+	private static BufferedImage loadImage(final String name) {
+		final URL resource = Thread.currentThread().getContextClassLoader().getResource(name + ".png");
+		if (resource == null) {
+			System.err.println("Could not load resource '" + name + ".png'");
+			System.exit(1);
+			return null;
+		}
+
+		try {
+			return ImageIO.read(resource);
+		} catch (final IOException e) {
+			System.err.println("Could not load resource '" + name + ".png'");
+			e.printStackTrace();
+			System.exit(1);
+			return null;
 		}
 	}
 
-	private static BufferedImage createGameImage(final @NotNull Game game) {
+	private static BufferedImage getTransparentImage(final BufferedImage image) {
+		final int[] pixels = image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth());
+		for (int i = 0; i < pixels.length; i++) {
+			final int color = pixels[i];
+			if ((color & 0xFF000000) == 0) continue;
+			pixels[i] = (color & 0x00FFFFFF) | (0x77000000);
+		}
+		final BufferedImage copy = new BufferedImage(image.getWidth(), image.getHeight(), image.getType());
+		copy.setRGB(0, 0, copy.getWidth(), copy.getHeight(), pixels, 0, copy.getWidth());
+		return copy;
+	}
+
+	public static void createGameImages(final @NotNull Game game, final @NotNull List<Move> moves, final String folder) {
+		loadSprites();
+
+		saveImage(createGameImage(game, moves.get(0)), folder, 0);
+		for (int i = 0; i < moves.size(); i++) {
+			game.playMove(moves.get(i));
+			saveImage(createGameImage(game, i < moves.size() - 1 ? moves.get(i + 1) : null), folder, i + 1);
+		}
+	}
+
+	private static BufferedImage createGameImage(final @NotNull Game game, final @Nullable Move move) {
 		final BufferedImage image = new BufferedImage(
 				ELEMENT_SIZE * game.getWidth() + ELEMENT_SIZE / 2,
 				ELEMENT_SIZE * game.getHeight() + ELEMENT_SIZE / 2,
@@ -39,17 +93,29 @@ public final class Viewer {
 		g.setColor(Color.WHITE);
 		g.fillRect(0, 0, image.getWidth(), image.getHeight());
 		game.forEachElement((x, y, element, free) -> {
-			int imageX = x * ELEMENT_SIZE + ELEMENT_SIZE / 2;
-			if (y % 2 == 0) imageX += ELEMENT_SIZE / 2;
-
-			final int imageY = y * ELEMENT_SIZE + ELEMENT_SIZE / 2;
-
-			final Color color = COLORS.get(element);
-				g.setColor(free ? color : new Color(color.getRed(), color.getGreen(), color.getBlue(), 100));
-			g.fillOval(imageX - CIRCLE_SIZE / 2, imageY - CIRCLE_SIZE / 2, CIRCLE_SIZE, CIRCLE_SIZE);
+			final BufferedImage sprite = (free ? SPRITES : TRANSPARENT_SPRITES).get(element);
+			final Point imagePoint = getImageCoordinates(x, y);
+			g.drawImage(sprite, imagePoint.x(), imagePoint.y(), null);
 		});
 
+		if (move != null) {
+			final Point imagePointA = getImageCoordinates(move.a().x(), move.a().y());
+			g.drawImage(s_highlight, imagePointA.x(), imagePointA.y(), null);
+
+			if (!move.a().equals(move.b())) {
+				final Point imagePointB = getImageCoordinates(move.b().x(), move.b().y());
+				g.drawImage(s_highlight, imagePointB.x(), imagePointB.y(), null);
+			}
+		}
+
 		return image;
+	}
+
+	private static Point getImageCoordinates(final int x, final int y) {
+		return new Point(
+				x * ELEMENT_SIZE + ELEMENT_SIZE / 2 + (y % 2 == 0 ? ELEMENT_SIZE / 2 : 0) - CIRCLE_SIZE / 2,
+				y * ELEMENT_SIZE + ELEMENT_SIZE / 2 - CIRCLE_SIZE / 2
+		);
 	}
 
 	private static void saveImage(final @NotNull BufferedImage image, final String folder, final int index) {
@@ -59,24 +125,5 @@ public final class Viewer {
 		} catch (final IOException e) {
 			throw new RuntimeException(e);
 		}
-	}
-
-	private static final Map<Element, Color> COLORS;
-	static {
-		COLORS = new EnumMap<>(Element.class);
-		COLORS.put(Element.SALT, new Color(239, 228, 176));
-		COLORS.put(Element.AIR, new Color(186, 222, 234));
-		COLORS.put(Element.EARTH, new Color(34, 177, 76));
-		COLORS.put(Element.FIRE, Color.ORANGE);
-		COLORS.put(Element.WATER, Color.BLUE);
-		COLORS.put(Element.MORS, new Color(20, 20, 20));
-		COLORS.put(Element.VITAE, Color.PINK);
-		COLORS.put(Element.QUICKSILVER, new Color(185, 122, 87));
-		COLORS.put(Element.LEAD, Color.GRAY);
-		COLORS.put(Element.TIN, Color.GRAY);
-		COLORS.put(Element.IRON, Color.GRAY);
-		COLORS.put(Element.COPPER, Color.GRAY);
-		COLORS.put(Element.SILVER, Color.GRAY);
-		COLORS.put(Element.GOLD, Color.YELLOW);
 	}
 }
