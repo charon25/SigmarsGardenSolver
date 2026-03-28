@@ -104,6 +104,14 @@ public class Game {
 
 	// region ========== HELPER
 
+	public int getWidth() {
+		return m_grid.getWidth();
+	}
+
+	public int getHeight() {
+		return m_grid.getHeight();
+	}
+
 	public int getElementCount(final @NotNull Element element) {
 		return m_elementCount[element.ordinal()];
 	}
@@ -213,5 +221,20 @@ public class Game {
 		return (size + 1) / 2;
 	}
 
+	public void forEachElement(final @NotNull ElementFunction function) {
+		for (int y = 0; y < m_grid.getHeight(); y++) {
+			for (int x = 0; x < m_grid.getWidth(); x++) {
+				if (!m_grid.hasElement(x, y)) continue;
+
+				function.apply(x, y, m_grid.get(x, y), m_freePositions.contains(new Point(x, y)));
+			}
+		}
+	}
+
 	// endregion
+
+	@FunctionalInterface
+	public interface ElementFunction {
+		void apply(final int x, final int y, final @NotNull Element element, final boolean free);
+	}
 }

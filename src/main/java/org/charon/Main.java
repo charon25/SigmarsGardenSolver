@@ -2,9 +2,6 @@ package org.charon;
 
 import org.charon.models.*;
 
-import java.util.List;
-import java.util.Optional;
-
 public class Main {
 	public static void main(String[] args) {
 		final Grid<Element> grid = new Grid<>(13, 13);
@@ -75,8 +72,7 @@ public class Main {
 		grid.set(6, 11, Element.AIR);
 		grid.set(7, 11, Element.FIRE);
 
-		final Game game = new Game(grid);
-		final Optional<List<Move>> moves = Solver.solve(game);
-		moves.ifPresentOrElse(m -> System.out.println("Solvable: " + m), () -> System.out.println("Unsolvable"));
+		final Game game = new Game(grid.copy());
+		Solver.solve(game).ifPresent(moves -> Viewer.createGameImages(new Game(grid.copy()), moves, "images/"));
 	}
 }

@@ -16,6 +16,17 @@ public class Grid<T> {
 		m_grid = new Object[height][width];
 	}
 
+	public Grid<T> copy() {
+		final Grid<T> copy = new Grid<>(getWidth(), getHeight());
+		for (int y = 0; y < m_grid.length; y++) {
+			for (int x = 0; x < m_grid[y].length; x++) {
+				copy.m_grid[y][x] = m_grid[y][x];
+			}
+		}
+
+		return copy;
+	}
+
 	public int getWidth() {
 		return m_grid.length == 0 ? 0 : m_grid[0].length;
 	}
