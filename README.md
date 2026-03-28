@@ -31,7 +31,7 @@ Just as for the moves coordinates system, `(0, 0)` is the top-left corner, and e
 
 ### Example
 
-The input (line-breaks added for readability)
+[The input](exampleGridData.txt) (line-breaks added for readability)
 ```text
 X,X,WATER,WATER,X,X,X,X,X,X,X;
 X,X,IRON,AIR,AIR,X,X,X,EARTH,X,X;
