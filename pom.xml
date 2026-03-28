@@ -6,7 +6,7 @@
 
 	<groupId>org.charon</groupId>
 	<artifactId>SigmarsGardenSolver</artifactId>
-	<version>0.1</version>
+	<version>1.0</version>
 
 	<properties>
 		<maven.compiler.source>21</maven.compiler.source>
@@ -36,5 +36,25 @@
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<!-- Build an executable JAR -->
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<version>3.1.0</version>
+				<configuration>
+					<archive>
+						<manifest>
+							<addClasspath>true</addClasspath>
+							<classpathPrefix>lib/</classpathPrefix>
+							<mainClass>org.charon.Main</mainClass>
+						</manifest>
+					</archive>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
 
 </project>
