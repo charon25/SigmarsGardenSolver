@@ -4,6 +4,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 
 public enum Element {
@@ -23,31 +24,34 @@ public enum Element {
 	IRON,
 	COPPER,
 	SILVER,
+
+	GOLD
 	;
 
-	private static final EnumMap<Element, List<Element>> MATCHING;
+	public static final Element[] CARDINAL_ELEMENTS = {AIR, EARTH, FIRE, WATER};
+	public static final Element[] METALS = {LEAD, TIN, IRON, COPPER, SILVER};
+
+	private static final EnumMap<Element, EnumSet<Element>> MATCHING;
 	static {
 		MATCHING = new EnumMap<>(Element.class);
-		MATCHING.put(SALT, List.of(SALT, AIR, EARTH, FIRE, WATER));
-		MATCHING.put(AIR, List.of(SALT, AIR));
-		MATCHING.put(WATER, List.of(SALT, WATER));
-		MATCHING.put(FIRE, List.of(SALT, FIRE));
-		MATCHING.put(EARTH, List.of(SALT, EARTH));
+		MATCHING.put(SALT, EnumSet.of(SALT, AIR, EARTH, FIRE, WATER));
+		MATCHING.put(AIR, EnumSet.of(SALT, AIR));
+		MATCHING.put(WATER, EnumSet.of(SALT, WATER));
+		MATCHING.put(FIRE, EnumSet.of(SALT, FIRE));
+		MATCHING.put(EARTH, EnumSet.of(SALT, EARTH));
 
-		MATCHING.put(MORS, List.of(VITAE));
-		MATCHING.put(VITAE, List.of(MORS));
+		MATCHING.put(MORS, EnumSet.of(VITAE));
+		MATCHING.put(VITAE, EnumSet.of(MORS));
 
-		MATCHING.put(QUICKSILVER, List.of(LEAD, TIN, IRON, COPPER, SILVER));
-		MATCHING.put(LEAD, List.of(QUICKSILVER));
-		MATCHING.put(TIN, List.of(QUICKSILVER));
-		MATCHING.put(IRON, List.of(QUICKSILVER));
-		MATCHING.put(COPPER, List.of(QUICKSILVER));
-		MATCHING.put(SILVER, List.of(QUICKSILVER));
+		MATCHING.put(QUICKSILVER, EnumSet.of(LEAD, TIN, IRON, COPPER, SILVER));
+		MATCHING.put(LEAD, EnumSet.of(QUICKSILVER));
+		MATCHING.put(TIN, EnumSet.of(QUICKSILVER));
+		MATCHING.put(IRON, EnumSet.of(QUICKSILVER));
+		MATCHING.put(COPPER, EnumSet.of(QUICKSILVER));
+		MATCHING.put(SILVER, EnumSet.of(QUICKSILVER));
 	}
 
-	@NotNull
-	@Unmodifiable
-	public List<Element> getMatching() {
-		return MATCHING.get(this);
+	public boolean isMatching(final @NotNull Element other) {
+		return MATCHING.get(this).contains(other);
 	}
 }
