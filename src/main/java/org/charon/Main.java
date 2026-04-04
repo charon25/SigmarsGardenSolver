@@ -39,6 +39,7 @@ public class Main {
 		final Optional<List<Move>> moves = Solver.solve(game.copy());
 		if (moves.isEmpty()) {
 			System.out.println("\nGrid is not solvable");
+			System.exit(1);
 			return;
 		}
 
