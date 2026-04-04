@@ -200,7 +200,9 @@ public class Game {
 			final Element elementA = m_grid.get(pointA);
 			if (elementA == Element.GOLD) {
 				i++;
-				moves.add(new Move(pointA, pointA));
+				if (getElementCount(Element.SILVER) == 0) {
+					moves.add(new Move(pointA, pointA));
+				}
 				continue;
 			}
 
