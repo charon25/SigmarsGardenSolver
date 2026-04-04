@@ -16,20 +16,19 @@ public class Grid<T> {
 	private final int m_height;
 	private final Object @NotNull [][] m_grid;
 
-	private final Point[][] m_neighbors;
+	private static Point[][] s_neighbors = null;
 
 	public Grid(final int width, final int height) {
 		m_width = width;
 		m_height = height;
 		m_grid = new Object[height][width];
-		m_neighbors = precomputeNeighbors();
 	}
 
-	private Point[][] precomputeNeighbors() {
-		final Point[][] neighbors = new Point[m_width * m_height][];
-		for (int y = 0; y < m_height; y++) {
-			for (int x = 0; x < m_width; x++) {
-				neighbors[x + y * m_width] = computeNeighbors(x, y);
+	private static Point[][] precomputeNeighbors(final int width, final int height) {
+		final Point[][] neighbors = new Point[width * height][];
+		for (int y = 0; y < height; y++) {
+			for (int x = 0; x < width; x++) {
+				neighbors[x + y * width] = computeNeighbors(x, y);
 			}
 		}
 		return neighbors;
@@ -107,8 +106,9 @@ public class Grid<T> {
 	 * 			The returned array always has length {@link Grid#NEIGHBORS_COUNT}, so it may contains value outside the array.
 	 */
 	public Point @NotNull [] getNeighbors(final int x, final int y) {
+		if (s_neighbors == null) s_neighbors = precomputeNeighbors(m_width, m_height);
 		final int key = x + y * m_width;
-		return m_neighbors[key];
+		return s_neighbors[key];
 	}
 
 	public Point @NotNull [] getNeighbors(final @NotNull Point point) {
