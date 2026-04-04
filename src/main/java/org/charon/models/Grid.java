@@ -3,6 +3,8 @@ package org.charon.models;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
+
 /**
  * See <a href="https://www.redblobgames.com/grids/hexagons/">this page</a>.
  */
@@ -58,9 +60,7 @@ public class Grid<T> {
 	public Grid<T> copy() {
 		final Grid<T> copy = new Grid<>(m_width, m_height);
 		for (int y = 0; y < m_grid.length; y++) {
-			for (int x = 0; x < m_grid[y].length; x++) {
-				copy.m_grid[y][x] = m_grid[y][x];
-			}
+			System.arraycopy(m_grid[y], 0, copy.m_grid[y], 0, m_grid[y].length);
 		}
 
 		return copy;
@@ -113,5 +113,18 @@ public class Grid<T> {
 
 	public Point @NotNull [] getNeighbors(final @NotNull Point point) {
 		return getNeighbors(point.x(), point.y());
+	}
+
+	@Override
+	public boolean equals(final Object object) {
+		if (this == object) return true;
+		if (object == null || getClass() != object.getClass()) return false;
+		final Grid<?> grid = (Grid<?>) object;
+		return Arrays.deepEquals(m_grid, grid.m_grid);
+	}
+
+	@Override
+	public int hashCode() {
+		return Arrays.deepHashCode(m_grid);
 	}
 }

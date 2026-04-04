@@ -142,6 +142,10 @@ public class Game {
 		return m_grid.getHeight();
 	}
 
+	public @NotNull Grid<Element> getGrid() {
+		return m_grid;
+	}
+
 	public int getElementCount(final @NotNull Element element) {
 		return m_elementCount[element.ordinal()];
 	}

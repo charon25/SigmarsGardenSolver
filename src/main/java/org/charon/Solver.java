@@ -3,34 +3,40 @@ package org.charon;
 import org.charon.models.*;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 public final class Solver {
 	private Solver() {}
 
 	public static Optional<List<Move>> solve(final @NotNull Game game) {
 		final List<Move> moves = new ArrayList<>(game.necessaryMoveCount());
-		final boolean solvable = exploreMoves(game, moves);
+		final boolean solvable = exploreMoves(game, moves, new HashMap<>());
 		return solvable ? Optional.of(moves) : Optional.empty();
 	}
 
-	private static boolean exploreMoves(final @NotNull Game game, final @NotNull List<Move> playedMoves) {
+	private static boolean exploreMoves(final @NotNull Game game, final @NotNull List<Move> playedMoves,
+										final @NotNull Map<Grid<Element>, Boolean> cache) {
 		if (game.isEmpty()) return true;
 		if (game.isInImpossibleState()) return false;
+		final Boolean cachedResult = cache.get(game.getGrid());
+		if (cachedResult != null) return cachedResult;
 
 		final List<Move> legalMoves = game.getLegalMoves();
+		boolean solved = false;
 		for (final Move move : legalMoves) {
 			final MoveData moveData = game.playMove(move);
 			playedMoves.add(move);
 
-			if (exploreMoves(game, playedMoves)) return true;
+			if (exploreMoves(game, playedMoves, cache)) {
+				solved = true;
+				break;
+			}
 
 			playedMoves.removeLast();
 			game.reverseMove(moveData);
 		}
 
-		return false;
+		cache.put(game.getGrid().copy(), solved);
+		return solved;
 	}
 }
