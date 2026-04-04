@@ -10,14 +10,53 @@ public class Grid<T> {
 
 	public static final int NEIGHBORS_COUNT = 6;
 
+	private final int m_width;
+	private final int m_height;
 	private final Object @NotNull [][] m_grid;
 
+	private final Point[][] m_neighbors;
+
 	public Grid(final int width, final int height) {
+		m_width = width;
+		m_height = height;
 		m_grid = new Object[height][width];
+		m_neighbors = precomputeNeighbors();
+	}
+
+	private Point[][] precomputeNeighbors() {
+		final Point[][] neighbors = new Point[m_width * m_height][];
+		for (int y = 0; y < m_height; y++) {
+			for (int x = 0; x < m_width; x++) {
+				neighbors[x + y * m_width] = computeNeighbors(x, y);
+			}
+		}
+		return neighbors;
+	}
+
+	private static Point[] computeNeighbors(final int x, final int y) {
+		if (y % 2 == 0) {
+			return new Point[]{
+					new Point(x - 1, y - 1),
+					new Point(x, y - 1),
+					new Point(x + 1, y),
+					new Point(x, y + 1),
+					new Point(x - 1, y + 1),
+					new Point(x - 1, y),
+			};
+		} else {
+			return new Point[]{
+					new Point(x, y - 1),
+					new Point(x + 1, y - 1),
+					new Point(x + 1, y),
+					new Point(x + 1, y + 1),
+					new Point(x, y + 1),
+					new Point(x - 1, y),
+			};
+		}
 	}
 
 	public Grid<T> copy() {
-		final Grid<T> copy = new Grid<>(getWidth(), getHeight());
+		final Grid<T> copy = new Grid<>(m_width, m_height);
 		for (int y = 0; y < m_grid.length; y++) {
 			for (int x = 0; x < m_grid[y].length; x++) {
 				copy.m_grid[y][x] = m_grid[y][x];
@@ -28,15 +67,14 @@ public class Grid<T> {
 	}
 
 	public int getWidth() {
-		return m_grid.length == 0 ? 0 : m_grid[0].length;
+		return m_width;
 	}
 
 	public int getHeight() {
-		return m_grid.length;
+		return m_height;
 	}
 
 	boolean hasElement(final int x, final int y) {
-		if (x < 0 || x >= getWidth() || y < 0 || y >= getHeight()) return false;
 		return m_grid[y][x] != null;
 	}
 
@@ -69,25 +107,8 @@ public class Grid<T> {
 	 * 			The returned array always has length {@link Grid#NEIGHBORS_COUNT}, so it may contains value outside the array.
 	 */
 	public Point @NotNull [] getNeighbors(final int x, final int y) {
-		if (y % 2 == 1) {
-			return new Point[] {
-					new Point(x, y - 1),
-					new Point(x + 1, y - 1),
-					new Point(x + 1, y),
-					new Point(x + 1, y + 1),
-					new Point(x, y + 1),
-					new Point(x - 1, y),
-			};
-		} else {
-			return new Point[] {
-					new Point(x - 1, y - 1),
-					new Point(x, y - 1),
-					new Point(x + 1, y),
-					new Point(x, y + 1),
-					new Point(x - 1, y + 1),
-					new Point(x - 1, y),
-			};
-		}
+		final int key = x + y * m_width;
+		return m_neighbors[key];
 	}
 
 	public Point @NotNull [] getNeighbors(final @NotNull Point point) {

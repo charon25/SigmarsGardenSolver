@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Test grid" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="org.charon.Main" />
+    <module name="SigmarsGardenSolver" />
+    <option name="PROGRAM_PARAMETERS" value="X,X,X,X,WATER,X,X,X,X,X,X;X,X,X,X,X,QUICKSILVER,EARTH,FIRE,EARTH,X,X;X,SILVER,AIR,EARTH,AIR,MORS,EARTH,AIR,X,X,X;X,X,X,TIN,WATER,FIRE,X,MORS,X,EARTH,X;QUICKSILVER,FIRE,EARTH,X,SALT,AIR,X,COPPER,AIR,X,X;X,MORS,VITAE,X,EARTH,GOLD,QUICKSILVER,SALT,WATER,X,X;X,VITAE,FIRE,VITAE,LEAD,FIRE,WATER,QUICKSILVER,X,X,X;X,GOLD,FIRE,MORS,VITAE,X,X,WATER,AIR,FIRE,X;X,FIRE,X,FIRE,WATER,IRON,AIR,QUICKSILVER,X,X,X;X,X,X,X,SALT,X,SALT,WATER,X,X,X;X,X,X,X,WATER,X,EARTH,X,X,X,X" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

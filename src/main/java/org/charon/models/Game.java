@@ -220,7 +220,7 @@ public class Game {
 		return moves;
 	}
 
-	private boolean isFreePosition(final @NotNull Grid<Element> grid, final int x, final int y) {
+	private static boolean isFreePosition(final @NotNull Grid<Element> grid, final int x, final int y) {
 		if (!grid.hasElement(x, y)) return false;
 		return getMaxConsecutiveEmpty(grid, grid.getNeighbors(x, y)) >= 3;
 	}
