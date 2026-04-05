@@ -14,7 +14,8 @@ public final class Solver {
 		return solvable ? Optional.of(moves) : Optional.empty();
 	}
 
-	private static boolean exploreMoves(final @NotNull Game game, final @NotNull List<Move> playedMoves,
+	@NotNull
+	private static Boolean exploreMoves(final @NotNull Game game, final @NotNull List<Move> playedMoves,
 										final @NotNull Map<Grid<Element>, Boolean> cache) {
 		if (game.isEmpty()) return true;
 		if (game.isInImpossibleState()) return false;
@@ -22,13 +23,13 @@ public final class Solver {
 		if (cachedResult != null) return cachedResult;
 
 		final List<Move> legalMoves = game.getLegalMoves();
-		boolean solved = false;
+		Boolean solved = Boolean.FALSE;
 		for (final Move move : legalMoves) {
 			final MoveData moveData = game.playMove(move);
 			playedMoves.add(move);
 
 			if (exploreMoves(game, playedMoves, cache)) {
-				solved = true;
+				solved = Boolean.TRUE;
 				break;
 			}
 
